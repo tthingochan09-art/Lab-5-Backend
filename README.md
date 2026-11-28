@@ -24,7 +24,7 @@ dotnet build -c Release --no-restore
 dotnet run -c Release --no-build --no-launch-profile -- --urls http://localhost:5252
 ```
 
-Nếu đã có tất cả gói trong cache, có thể dùng `dotnet restore --source D:\NuGetPackages -p:NuGetAudit=false` để restore ngoại tuyến. Có thể cấu hình thông tin máy chủ và người dùng bằng `ConnectionStrings__GameDb`. Cấu hình phiên bản mặc định là `26.10.0-mysql`; dùng `MySql__ServerVersion` nếu dùng phiên bản MySQL khác. Lab 5 dùng schema sẵn có. Hai tệp migration của ASM1 được giữ nguyên và backend không chạy migration lúc khởi động.
+Nếu đã có tất cả gói trong cache, có thể dùng `dotnet restore --source D:\NuGetPackages -p:NuGetAudit=false` để restore ngoại tuyến. Có thể cấu hình thông tin máy chủ và người dùng bằng `ConnectionStrings__GameDb`. Cấu hình phiên bản mặc định là `26.10.0-mysql`; dùng `MySql__ServerVersion` nếu dùng phiên bản MySQL khác. Lab 5 dùng schema sẵn có. Backend chỉ cập nhật schema khi chạy với cờ `--migrate`.
 
 Swagger UI ở [http://localhost:5252/swagger](http://localhost:5252/swagger). Dùng `POST /api/auth/login` để lấy token, sau đó dán riêng giá trị token vào nút **Authorize**. Origin được phép gọi từ trình duyệt là `http://localhost:3000`, với mọi method và header.
 
@@ -65,3 +65,15 @@ ORDER BY Id;
 ```
 
 Lưu ảnh Swagger và Workbench trong `Evidence`. Ghi nhận trạng thái thực tế trong `Evidence/README.md`.
+
+## Bản sửa CreatedAt và phản hồi API
+
+Với bản database đang có, chạy migration một lần bằng tài khoản MySQL có quyền cập nhật schema và bảng lịch sử EF. Nếu ASM1 và Lab 5 trỏ vào cùng database, chỉ cần chạy migration từ một trong hai project. Thiết lập các biến môi trường kết nối và JWT theo hướng dẫn ở trên, rồi chạy tại thư mục project:
+
+```powershell
+dotnet run -- --migrate
+```
+
+Migration chỉ thêm hai cột nullable `CreatedAt` vào `Accounts` và `Characters`. Dữ liệu cũ có giá trị `null` vì thời điểm tạo ban đầu chưa được lưu. Bản ghi mới lưu thời gian UTC. Đăng nhập thành công trả `token` và `username`. Lỗi 401 và 404 trả JSON có trường `message`.
+
+Nếu đang kết nối Workbench bằng tài khoản quản trị, có thể chạy một lần [script SQL](Data/ApplyCreatedAt.sql) trên database `gam106_game` đã có migration `InitialCreate`, thay cho lệnh `--migrate`. Sau khi nâng schema, dừng phiên Lab 5 đang chạy rồi build và khởi động bản mới với các biến môi trường hiện có.

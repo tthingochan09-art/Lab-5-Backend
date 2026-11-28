@@ -23,10 +23,10 @@ public sealed class AuthController(AuthService auth) : ControllerBase
     [HttpPost("login")]
     [ProducesResponseType(typeof(LoginDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiErrorDto), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<LoginDto>> Login(CredentialsDto request, CancellationToken cancellationToken)
     {
         var login = await auth.LoginAsync(request, cancellationToken);
-        return login is null ? Unauthorized() : Ok(login);
+        return login is null ? Unauthorized(new ApiErrorDto("Tên tài khoản hoặc mật khẩu không đúng")) : Ok(login);
     }
 }

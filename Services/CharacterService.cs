@@ -12,7 +12,7 @@ public sealed class CharacterService(GameDbContext db)
             .Where(character => character.AccountId == accountId)
             .OrderBy(character => character.Id)
             .Select(character => new CharacterDto(character.Id, character.AccountId,
-                character.Name, character.Class, character.Level, character.HP))
+                character.Name, character.Class, character.Level, character.HP, character.CreatedAt))
             .ToListAsync(cancellationToken);
 
     public async Task<bool> Delete(int accountId, int characterId, CancellationToken cancellationToken)
@@ -49,5 +49,5 @@ public sealed class CharacterService(GameDbContext db)
     }
 
     private static CharacterDto ToDto(Character character) => new(
-        character.Id, character.AccountId, character.Name, character.Class, character.Level, character.HP);
+        character.Id, character.AccountId, character.Name, character.Class, character.Level, character.HP, character.CreatedAt);
 }

@@ -26,6 +26,4 @@ public sealed class UpdateCharacterDto
     public int? HP { get; init; }
 }
 
-public sealed record CharacterDto(int Id, int AccountId, string Name, string Class, int Level, int HP);
-
-public sealed record CharacterErrorDto(string Message);
+public sealed record CharacterDto(int Id, int AccountId, string Name, string Class, int Level, int HP, DateTime? CreatedAt);

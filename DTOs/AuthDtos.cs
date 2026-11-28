@@ -11,6 +11,6 @@ public sealed class CredentialsDto
     public string Password { get; init; } = string.Empty;
 }
 
-public sealed record AccountDto(int Id, string Username);
+public sealed record AccountDto(int Id, string Username, DateTime? CreatedAt);
 
-public sealed record LoginDto(string Token);
+public sealed record LoginDto(string Token, string Username);

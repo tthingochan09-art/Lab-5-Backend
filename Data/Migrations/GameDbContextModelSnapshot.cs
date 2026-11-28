@@ -7,5 +7,5 @@ namespace GameApi.Data.Migrations;
 [DbContext(typeof(GameDbContext))]
 public sealed class GameDbContextModelSnapshot : ModelSnapshot
 {
-    protected override void BuildModel(ModelBuilder modelBuilder) => InitialCreate.BuildInitialModel(modelBuilder);
+    protected override void BuildModel(ModelBuilder modelBuilder) => AddCreatedAt.BuildUpdatedModel(modelBuilder);
 }

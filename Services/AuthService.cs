@@ -31,7 +31,7 @@ public sealed class AuthService(GameDbContext db, IPasswordHasher<Account> hashe
             return null;
         }
 
-        return new AccountDto(account.Id, account.Username);
+        return new AccountDto(account.Id, account.Username, account.CreatedAt);
     }
 
     public async Task<LoginDto?> LoginAsync(CredentialsDto request, CancellationToken cancellationToken)
@@ -53,6 +53,6 @@ public sealed class AuthService(GameDbContext db, IPasswordHasher<Account> hashe
             notBefore: now,
             expires: now.AddDays(1),
             signingCredentials: new SigningCredentials(jwt.Key, SecurityAlgorithms.HmacSha256));
-        return new LoginDto(new JwtSecurityTokenHandler().WriteToken(token));
+        return new LoginDto(new JwtSecurityTokenHandler().WriteToken(token), account.Username);
     }
 }
